@@ -1,0 +1,172 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(KnowledgeExchangeApp());
+
+class KnowledgeExchangeApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Knowledge Exchange Platform',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: HomePage(),
+    );
+  }
+}
+
+class Course {
+  final String title;
+  final String description;
+  final String type; 
+
+  Course({
+    required this.title,
+    required this.description,
+    required this.type,
+  });
+}
+
+class HomePage extends StatefulWidget {
+  @override
+  _HomePageState createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  List<Course> courses = [];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Knowledge Exchange Platform'),
+      ),
+      body: ListView(
+        padding: EdgeInsets.all(16.0),
+        children: [
+          ElevatedButton(
+            child: Text('Create a New Course or Masterclass'),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => CreateCoursePage(
+                    onCreate: (course) {
+                      setState(() {
+                        courses.add(course);
+                      });
+                    },
+                  ),
+                ),
+              );
+            },
+          ),
+          SizedBox(height: 20),
+          Text(
+            'Available Courses & Masterclasses',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+          ...courses.map((course) => Card(
+                margin: EdgeInsets.symmetric(vertical: 8),
+                child: ListTile(
+                  title: Text(course.title),
+                  subtitle: Text(course.description),
+                  trailing: Text(course.type),
+                ),
+              )),
+        ],
+      ),
+    );
+  }
+}
+
+class CreateCoursePage extends StatefulWidget {
+  final Function(Course) onCreate;
+
+  CreateCoursePage({required this.onCreate});
+
+  @override
+  _CreateCoursePageState createState() => _CreateCoursePageState();
+}
+
+class _CreateCoursePageState extends State<CreateCoursePage> {
+  final _formKey = GlobalKey<FormState>();
+  String _title = '';
+  String _description = '';
+  String _type = 'Course';
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Create New Content'),
+      ),
+      body: Padding(
+        padding: EdgeInsets.all(16.0),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            children: [
+              TextFormField(
+                decoration: InputDecoration(labelText: 'Title'),
+                onSaved: (value) {
+                  _title = value ?? '';
+                },
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please enter a title';
+                  }
+                  return null;
+                },
+              ),
+              TextFormField(
+                decoration: InputDecoration(labelText: 'Description'),
+                onSaved: (value) {
+                  _description = value ?? '';
+                },
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please enter a description';
+                  }
+                  return null;
+                },
+              ),
+              DropdownButtonFormField<String>(
+                value: _type,
+                items: ['Course', 'Masterclass']
+                    .map((type) => DropdownMenuItem(
+                          value: type,
+                          child: Text(type),
+                        ))
+                    .toList(),
+                onChanged: (value) {
+                  setState(() {
+                    _type = value ?? 'Course';
+                  });
+                },
+                decoration: InputDecoration(labelText: 'Type'),
+              ),
+              SizedBox(height: 20),
+              ElevatedButton(
+                child: Text('Create'),
+                onPressed: () {
+                  if (_formKey.currentState?.validate() ?? false) {
+                    _formKey.currentState?.save();
+                    final newCourse = Course(
+                      title: _title,
+                      description: _description,
+                      type: _type,
+                    );
+                    widget.onCreate(newCourse);
+                    Navigator.pop(context);
+                  }
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+  
